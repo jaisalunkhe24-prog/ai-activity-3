@@ -1,0 +1,202 @@
+import random
+from colorama import init, Fore, Style
+
+# Initialize colorama
+init(autoreset=True)
+
+# Display game board
+def display_board(board):
+
+    print()
+
+    def colored(cell):
+
+        if cell == 'X':
+            return Fore.RED + cell + Style.RESET_ALL
+
+        elif cell == 'O':
+            return Fore.BLUE + cell + Style.RESET_ALL
+
+        else:
+            return Fore.YELLOW + cell + Style.RESET_ALL
+
+    print(' ' + colored(board[0]) + ' | ' + colored(board[1]) + ' | ' + colored(board[2]))
+    print(Fore.CYAN + '---+---+---' + Style.RESET_ALL)
+
+    print(' ' + colored(board[3]) + ' | ' + colored(board[4]) + ' | ' + colored(board[5]))
+    print(Fore.CYAN + '---+---+---' + Style.RESET_ALL)
+
+    print(' ' + colored(board[6]) + ' | ' + colored(board[7]) + ' | ' + colored(board[8]))
+    print()
+
+# Player chooses symbol
+def player_choice():
+
+    symbol = ''
+
+    while symbol not in ['X', 'O']:
+        symbol = input(Fore.GREEN + "Choose X or O: " + Style.RESET_ALL).upper()
+
+    if symbol == 'X':
+        return ('X', 'O')
+
+    else:
+        return ('O', 'X')
+
+# Player move
+def player_move(board, symbol):
+
+    move = -1
+
+    while move not in range(1, 10) or not board[move - 1].isdigit():
+
+        try:
+            move = int(input("Enter your move (1-9): "))
+
+            if move not in range(1, 10) or not board[move - 1].isdigit():
+                print("Invalid move. Try again.")
+
+        except ValueError:
+            print("Please enter a valid number.")
+
+    board[move - 1] = symbol
+
+# Computer move
+def computer_move(board, computer_symbol, player_symbol):
+
+    # Try to win
+    for i in range(9):
+
+        if board[i].isdigit():
+
+            board_copy = board.copy()
+            board_copy[i] = computer_symbol
+
+            if check_win(board_copy, computer_symbol):
+                board[i] = computer_symbol
+                return
+
+    # Block player
+    for i in range(9):
+
+        if board[i].isdigit():
+
+            board_copy = board.copy()
+            board_copy[i] = player_symbol
+
+            if check_win(board_copy, player_symbol):
+                board[i] = computer_symbol
+                return
+
+    # Random move
+    possible_moves = [i for i in range(9) if board[i].isdigit()]
+
+    move = random.choice(possible_moves)
+
+    board[move] = computer_symbol
+
+# Check winner
+def check_win(board, symbol):
+
+    win_conditions = [
+
+        (0,1,2), (3,4,5), (6,7,8),
+        (0,3,6), (1,4,7), (2,5,8),
+        (0,4,8), (2,4,6)
+
+    ]
+
+    for condition in win_conditions:
+
+        if board[condition[0]] == board[condition[1]] == board[condition[2]] == symbol:
+            return True
+
+    return False
+
+# Check board full
+def check_full(board):
+
+    return all(not spot.isdigit() for spot in board)
+
+# Main game
+def tic_tac_toe():
+
+    print(Fore.CYAN + "🎮 Welcome to Tic Tac Toe Game 🎮")
+
+    player_name = input(Fore.GREEN + "Enter your name: " + Style.RESET_ALL)
+
+    while True:
+
+        board = ['1','2','3','4','5','6','7','8','9']
+
+        player_symbol, computer_symbol = player_choice()
+
+        turn = 'Player'
+
+        game_on = True
+
+        while game_on:
+
+            display_board(board)
+
+            if turn == 'Player':
+
+                player_move(board, player_symbol)
+
+                if check_win(board, player_symbol):
+
+                    display_board(board)
+
+                    print(Fore.GREEN + f"Congratulations {player_name}! You won the game!")
+
+                    game_on = False
+
+                else:
+
+                    if check_full(board):
+
+                        display_board(board)
+
+                        print(Fore.YELLOW + "It's a tie!")
+
+                        break
+
+                    else:
+                        turn = 'Computer'
+
+            else:
+
+                computer_move(board, computer_symbol, player_symbol)
+
+                if check_win(board, computer_symbol):
+
+                    display_board(board)
+
+                    print(Fore.RED + "Computer won the game!")
+
+                    game_on = False
+
+                else:
+
+                    if check_full(board):
+
+                        display_board(board)
+
+                        print(Fore.YELLOW + "It's a tie!")
+
+                        break
+
+                    else:
+                        turn = 'Player'
+
+        play_again = input("Do you want to play again? (yes/no): ").lower()
+
+        if play_again != 'yes':
+
+            print(Fore.CYAN + "Thank you for playing Tic Tac Toe!")
+
+            break
+
+# Run program
+if __name__ == "__main__":
+    tic_tac_toe()
